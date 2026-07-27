@@ -4,13 +4,17 @@
 # Deploys iac/main.bicep to the existing resource group and captures the
 # deployment outputs into .env.derived for later scripts.
 #
-# WHY THE C:\Temp DANCE:
-#   The repo lives under "OneDrive - Microsoft" (a path with spaces AND a
+# WHY THE TEMP-DIR DANCE:
+#   The repo may live under "OneDrive - Microsoft" (a path with spaces AND a
 #   dash). Azure CLI's --template-file has a long-standing quoting bug on
 #   Windows with such paths, producing "content already consumed" / file-not-
 #   found style errors. The reliable workaround is to compile the Bicep to
-#   ARM JSON and deploy from a short, space-free path (C:\Temp). We deploy the
-#   compiled JSON via --template-file pointing at C:\Temp\main.json.
+#   ARM JSON and deploy from a short, space-free path. We deploy the compiled
+#   JSON via --template-file pointing at <temp>/main.json.
+#
+# CROSS-PLATFORM: the temp directory is resolved via the OS temp path
+#   ([System.IO.Path]::GetTempPath()), so this works on Windows (C:\Temp-style
+#   location), macOS, and Linux. There is no hardcoded C:\ path.
 # ============================================================
 
 [CmdletBinding()]
@@ -62,8 +66,30 @@ Assert-LastExit 'az account set'
 # ---- 0) Ensure the dedicated resource group exists ----
 # Everything is provisioned into this single RG so the whole project can be
 # torn down later with:  az group delete --name $env:AZ_RG --yes
+#
+# Governance tags (End / CostCenter / Owner / Service) are applied to the RG
+# and every resource. Blank values are skipped so we never write empty tags.
+$tagPairs = @{
+    End        = $env:TAG_END
+    CostCenter = $env:TAG_COSTCENTER
+    Owner      = $env:TAG_OWNER
+    Service    = $env:TAG_SERVICE
+}
+$rgTagArgs = @()
+foreach ($k in $tagPairs.Keys) {
+    if (-not [string]::IsNullOrWhiteSpace($tagPairs[$k])) {
+        $rgTagArgs += "$k=$($tagPairs[$k])"
+    }
+}
+
 Write-Host "==> Ensuring resource group '$env:AZ_RG' in $env:RESOURCE_LOCATION" -ForegroundColor Cyan
-az group create --name $env:AZ_RG --location $env:RESOURCE_LOCATION --output none
+$rgArgs = @('group', 'create', '--name', $env:AZ_RG, '--location', $env:RESOURCE_LOCATION, '--output', 'none')
+if ($rgTagArgs.Count -gt 0) {
+    Write-Host "    tags: $($rgTagArgs -join ' ')" -ForegroundColor DarkGray
+    $rgArgs += '--tags'
+    $rgArgs += $rgTagArgs
+}
+az @rgArgs
 Assert-LastExit 'az group create'
 
 # ---- Resolve globally-unique resource names ----
@@ -88,16 +114,18 @@ foreach ($pair in @(
 }
 
 # ---- 1) Compile Bicep -> ARM JSON into a space-free path ----
-$bicepPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'iac\main.bicep'
+$bicepPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'iac' 'main.bicep'
 if (-not (Test-Path $bicepPath)) { throw "Bicep template not found: $bicepPath" }
 
-$tempDir = 'C:\Temp'
-if (-not (Test-Path $tempDir)) { New-Item -ItemType Directory -Path $tempDir | Out-Null }
+# Resolve a short, space-free scratch directory that exists on every OS.
+# On Windows this is typically %TEMP%; on macOS/Linux it's $TMPDIR or /tmp.
+$tempDir = Join-Path ([System.IO.Path]::GetTempPath()) 'spmm-rag'
+if (-not (Test-Path $tempDir)) { New-Item -ItemType Directory -Path $tempDir -Force | Out-Null }
 $tempJson = Join-Path $tempDir 'main.json'
 
 Write-Host "==> Compiling Bicep -> $tempJson" -ForegroundColor Cyan
 # Build to the repo first (bicep build needs the source dir), then copy the
-# artifact to C:\Temp so the deploy command never touches the spaced path.
+# artifact to the temp dir so the deploy command never touches the spaced path.
 az bicep build --file $bicepPath --outfile $tempJson
 Assert-LastExit 'az bicep build'
 if (-not (Test-Path $tempJson)) { throw "Compiled ARM JSON missing: $tempJson" }
@@ -128,6 +156,10 @@ $deployArgs = @(
     "cuModelName=$env:CU_MODEL_NAME",
     "gptSku=$env:GPT_SKU",
     "gptCapacity=$env:GPT_CAPACITY",
+    "tagEnd=$env:TAG_END",
+    "tagCostCenter=$env:TAG_COSTCENTER",
+    "tagOwner=$env:TAG_OWNER",
+    "tagService=$env:TAG_SERVICE",
     '--output', 'json'
 )
 

@@ -167,13 +167,24 @@ Required variables in `.env`:
 
 Optional overrides (defaults in `_common.ps1`): `RESOURCE_PREFIX`, `SEARCH_NAME`/`FOUNDRY_NAME`, `EMBED_*`, `CU_MODEL_*`, `GPT_*` (model deployments/SKUs/capacities), `SEARCH_SKU`, `INDEX_NAME`, `DATASOURCE_NAME`, `SKILLSET_NAME`, `INDEXER_NAME`, `SEARCH_API_VERSION`, and `QUERY_PRINCIPAL_ID` (force the Search Index Data Reader grant).
 
+**Governance tags.** Step 1 applies these tags to the resource group and every Azure resource it creates. Set any you want in `.env`; blank values are skipped (no empty tags are written):
+
+| Variable | Tag key |
+|----------|---------|
+| `TAG_END` | `End` |
+| `TAG_COSTCENTER` | `CostCenter` |
+| `TAG_OWNER` | `Owner` |
+| `TAG_SERVICE` | `Service` |
+
 > If you pin names explicitly, the Search / Foundry names must be **globally unique**. If a name is taken, deployment preflight fails with `ServiceNameUnavailable` / `CustomDomainInUse` — pick a different name (or just leave them unset to auto-generate).
 
 ---
 
 ## Deployment steps
 
-Run from the repo root in PowerShell 7 (after `az login`).
+Run from the repo root in **PowerShell 7** (after `az login`).
+
+> **Windows / macOS / Linux.** The scripts are cross-platform PowerShell 7. On macOS/Linux install it (`brew install --cask powershell` or [docs](https://learn.microsoft.com/powershell/scripting/install/installing-powershell)), start it with `pwsh`, then run the scripts with a forward-slash path, e.g. `./scripts/01-provision-resources.ps1`. The Bicep is compiled to the OS temp directory (`$TMPDIR` / `%TEMP%`), so there is no hardcoded `C:\` path.
 
 ### Step 1 — Provision Azure resources
 

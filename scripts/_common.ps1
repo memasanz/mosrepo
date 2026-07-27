@@ -91,6 +91,13 @@ function Initialize-Env {
     Set-EnvDefault 'DATASOURCE_NAME'     'sharepoint-ds'
     Set-EnvDefault 'SKILLSET_NAME'       'sharepoint-mm-skillset'
     Set-EnvDefault 'INDEXER_NAME'        'sharepoint-indexer'
+
+    # Governance tags applied to the resource group and all Azure resources.
+    # Override any of these in .env; blank values are simply not written as tags.
+    Set-EnvDefault 'TAG_END'         ''
+    Set-EnvDefault 'TAG_COSTCENTER'  ''
+    Set-EnvDefault 'TAG_OWNER'       ''
+    Set-EnvDefault 'TAG_SERVICE'     ''
 }
 
 function Set-EnvDefault {

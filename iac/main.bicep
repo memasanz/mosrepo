@@ -49,6 +49,24 @@ param gptCapacity int = 100
 // Optional: grant the deploying user query access (Search Index Data Reader)
 param queryPrincipalId string = ''
 
+// ---------- Governance tags ----------
+// Applied to every taggable resource created here. Sourced from .env via
+// scripts/01-provision-resources.ps1 (TAG_END / TAG_COSTCENTER / TAG_OWNER /
+// TAG_SERVICE). Empty values are dropped so we never write blank tags.
+param tagEnd string = ''
+param tagCostCenter string = ''
+param tagOwner string = ''
+param tagService string = ''
+
+var allTags = {
+  End: tagEnd
+  CostCenter: tagCostCenter
+  Owner: tagOwner
+  Service: tagService
+}
+// Keep only non-empty tag values.
+var tags = reduce(items(allTags), {}, (cur, next) => empty(next.value) ? cur : union(cur, { '${next.key}': next.value }))
+
 // ---------- Role Definition IDs ----------
 var cogSvcUserRole        = 'a97b65f3-24c7-4388-baec-2e87135dc908' // Cognitive Services User
 var searchIndexDataReader = '1407120a-92aa-4202-b7e9-c0e197c71c8f' // Search Index Data Reader
@@ -59,6 +77,7 @@ var searchIndexDataReader = '1407120a-92aa-4202-b7e9-c0e197c71c8f' // Search Ind
 resource search 'Microsoft.Search/searchServices@2024-06-01-preview' = {
   name: searchName
   location: location
+  tags: tags
   sku: {
     name: searchSku
   }
@@ -86,6 +105,7 @@ resource search 'Microsoft.Search/searchServices@2024-06-01-preview' = {
 resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   name: foundryName
   location: location
+  tags: tags
   kind: 'AIServices'
   sku: {
     name: 'S0'
@@ -107,6 +127,7 @@ resource foundryProject 'Microsoft.CognitiveServices/accounts/projects@2025-06-0
   parent: foundry
   name: foundryProjectName
   location: location
+  tags: tags
   identity: {
     type: 'SystemAssigned'
   }
