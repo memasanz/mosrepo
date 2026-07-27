@@ -107,7 +107,7 @@ function Set-EnvDefault {
     #>
     param(
         [Parameter(Mandatory)] [string] $Name,
-        [Parameter(Mandatory)] [string] $Value
+        [Parameter(Mandatory)] [AllowEmptyString()] [string] $Value
     )
     if ([string]::IsNullOrWhiteSpace([System.Environment]::GetEnvironmentVariable($Name, 'Process'))) {
         [System.Environment]::SetEnvironmentVariable($Name, $Value, 'Process')
