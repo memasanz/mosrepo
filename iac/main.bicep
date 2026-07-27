@@ -123,6 +123,14 @@ resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
     allowProjectManagement: true
     // Public network access — reachable over the internet (no private endpoint).
     publicNetworkAccess: 'Enabled'
+    // Required alongside publicNetworkAccess. 'Allow' keeps the account open to
+    // all networks (matching public access); an empty rule set means no IP/VNet
+    // restrictions are applied.
+    networkAcls: {
+      defaultAction: 'Allow'
+      ipRules: []
+      virtualNetworkRules: []
+    }
   }
 }
 
