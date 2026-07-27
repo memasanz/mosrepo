@@ -87,6 +87,9 @@ resource search 'Microsoft.Search/searchServices@2024-06-01-preview' = {
   properties: {
     replicaCount: 1
     partitionCount: 1
+    // Public network access — the service is reachable over the internet
+    // (no private endpoint). Data-plane auth still applies.
+    publicNetworkAccess: 'enabled'
     // Allow both API keys and Microsoft Entra (RBAC) data-plane auth.
     authOptions: {
       aadOrApiKey: {
@@ -118,6 +121,8 @@ resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
     customSubDomainName: foundryName
     // Turns this AIServices account into a new-experience Foundry account.
     allowProjectManagement: true
+    // Public network access — reachable over the internet (no private endpoint).
+    publicNetworkAccess: 'Enabled'
   }
 }
 
