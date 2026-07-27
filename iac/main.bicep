@@ -51,15 +51,15 @@ param queryPrincipalId string = ''
 
 // ---------- Governance tags ----------
 // Applied to every taggable resource created here. Sourced from .env via
-// scripts/01-provision-resources.ps1 (TAG_END / TAG_COSTCENTER / TAG_OWNER /
+// scripts/01-provision-resources.ps1 (TAG_ENV / TAG_COSTCENTER / TAG_OWNER /
 // TAG_SERVICE). Empty values are dropped so we never write blank tags.
-param tagEnd string = ''
+param tagEnv string = ''
 param tagCostCenter string = ''
 param tagOwner string = ''
 param tagService string = ''
 
 var allTags = {
-  End: tagEnd
+  Env: tagEnv
   CostCenter: tagCostCenter
   Owner: tagOwner
   Service: tagService

@@ -67,10 +67,10 @@ Assert-LastExit 'az account set'
 # Everything is provisioned into this single RG so the whole project can be
 # torn down later with:  az group delete --name $env:AZ_RG --yes
 #
-# Governance tags (End / CostCenter / Owner / Service) are applied to the RG
+# Governance tags (Env / CostCenter / Owner / Service) are applied to the RG
 # and every resource. Blank values are skipped so we never write empty tags.
 $tagPairs = @{
-    End        = $env:TAG_END
+    Env        = $env:TAG_ENV
     CostCenter = $env:TAG_COSTCENTER
     Owner      = $env:TAG_OWNER
     Service    = $env:TAG_SERVICE
@@ -156,7 +156,7 @@ $deployArgs = @(
     "cuModelName=$env:CU_MODEL_NAME",
     "gptSku=$env:GPT_SKU",
     "gptCapacity=$env:GPT_CAPACITY",
-    "tagEnd=$env:TAG_END",
+    "tagEnv=$env:TAG_ENV",
     "tagCostCenter=$env:TAG_COSTCENTER",
     "tagOwner=$env:TAG_OWNER",
     "tagService=$env:TAG_SERVICE",

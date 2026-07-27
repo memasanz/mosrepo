@@ -171,7 +171,7 @@ Optional overrides (defaults in `_common.ps1`): `RESOURCE_PREFIX`, `SEARCH_NAME`
 
 | Variable | Tag key |
 |----------|---------|
-| `TAG_END` | `End` |
+| `TAG_ENV` | `Env` |
 | `TAG_COSTCENTER` | `CostCenter` |
 | `TAG_OWNER` | `Owner` |
 | `TAG_SERVICE` | `Service` |

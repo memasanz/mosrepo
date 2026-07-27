@@ -94,7 +94,7 @@ function Initialize-Env {
 
     # Governance tags applied to the resource group and all Azure resources.
     # Override any of these in .env; blank values are simply not written as tags.
-    Set-EnvDefault 'TAG_END'         ''
+    Set-EnvDefault 'TAG_ENV'         ''
     Set-EnvDefault 'TAG_COSTCENTER'  ''
     Set-EnvDefault 'TAG_OWNER'       ''
     Set-EnvDefault 'TAG_SERVICE'     ''
